@@ -1,0 +1,19 @@
+@model string
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Cấu hình Chatbot";
+}
+
+<h1 class="mb-4">🤖 Cấu hình Chatbot AI</h1>
+
+<div class="admin-panel">
+    <p class="text-muted">
+        Nội dung dưới đây sẽ được nạp thêm vào lời nhắc hệ thống (system prompt) của Chatbot AI tư vấn khách hàng
+        (chỉ áp dụng khi đã cấu hình Gemini API Key trong <code>appsettings.json</code>; nếu chưa có API Key,
+        chatbot sẽ dùng bộ trả lời mẫu ngoại tuyến có sẵn theo từ khóa).
+    </p>
+    <form asp-controller="Admin" asp-action="ChatbotConfig" method="post">
+        <textarea name="rules" class="form-control" rows="6">@Model</textarea>
+        <button type="submit" class="btn btn-gold mt-3">💾 Lưu cấu hình</button>
+    </form>
+</div>

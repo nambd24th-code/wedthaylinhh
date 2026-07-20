@@ -1,0 +1,115 @@
+@model Product
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Sửa sản phẩm";
+}
+
+<h1 class="mb-4">✂️ @(string.IsNullOrEmpty(Model.Name) ? "Thêm sản phẩm mới" : "Sửa sản phẩm: " + Model.Name)</h1>
+
+<form asp-controller="Admin" asp-action="ProductEdit" method="post" enctype="multipart/form-data" class="admin-panel">
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" name="isNewProduct" value="@(string.IsNullOrEmpty(Model.Name) ? "true" : "false")" />
+
+    <div class="row g-3">
+        <div class="col-12">
+            <label class="form-label">Ảnh sản phẩm</label>
+            <div class="d-flex align-items-center gap-3 mb-2">
+                @{
+                    var currentImg = Model.Images.FirstOrDefault();
+                }
+                @if (!string.IsNullOrEmpty(currentImg))
+                {
+                    <img src="@currentImg" id="imgPreview" style="width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid #eee" />
+                }
+                else
+                {
+                    <img src="" id="imgPreview" style="width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid #eee;display:none" />
+                }
+                <div class="flex-grow-1">
+                    <input type="file" name="imageFile" accept="image/*" class="form-control" onchange="previewImage(this)" />
+                    <div class="form-text">Chọn ảnh từ máy tính của bạn (jpg, png, webp...). Để trống nếu muốn giữ ảnh hiện tại.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Mã sản phẩm</label>
+            <input type="text" name="Code" class="form-control" value="@Model.Code" required />
+        </div>
+        <div class="col-md-8">
+            <label class="form-label">Tên sản phẩm</label>
+            <input type="text" name="Name" class="form-control" value="@Model.Name" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Danh mục</label>
+            <select name="Category" class="form-select">
+                <option value="Kềm cắt móng" selected="@(Model.Category == "Kềm cắt móng")">Kềm cắt móng</option>
+                <option value="Kềm cắt da" selected="@(Model.Category == "Kềm cắt da")">Kềm cắt da</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Thương hiệu</label>
+            <input type="text" name="Brand" class="form-control" value="@(Model.Brand ?? "Kềm Bến Thành")" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Tồn kho</label>
+            <input type="number" name="Stock" class="form-control" value="@Model.Stock" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Giá bán (đ)</label>
+            <input type="number" name="Price" class="form-control" value="@Model.Price" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Giá gốc (đ)</label>
+            <input type="number" name="OriginalPrice" class="form-control" value="@Model.OriginalPrice" />
+        </div>
+        <div class="col-12">
+            <label class="form-label">Mô tả sản phẩm</label>
+            <textarea name="Description" class="form-control" rows="4">@Model.Description</textarea>
+        </div>
+        <div class="col-md-4">
+            <div class="form-check mt-4">
+                @if (Model.IsBestSeller)
+                {
+                    <input type="checkbox" name="IsBestSeller" value="true" class="form-check-input" checked />
+                }
+                else
+                {
+                    <input type="checkbox" name="IsBestSeller" value="true" class="form-check-input" />
+                }
+                <label class="form-check-label">Bán chạy</label>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-check mt-4">
+                @if (Model.IsNew)
+                {
+                    <input type="checkbox" name="IsNew" value="true" class="form-check-input" checked />
+                }
+                else
+                {
+                    <input type="checkbox" name="IsNew" value="true" class="form-check-input" />
+                }
+                <label class="form-check-label">Sản phẩm mới</label>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-gold mt-4">💾 Lưu sản phẩm</button>
+    <a asp-controller="Admin" asp-action="Products" class="btn btn-outline-secondary mt-4">Hủy</a>
+</form>
+
+@section Scripts {
+    <script>
+        function previewImage(input) {
+            var preview = document.getElementById('imgPreview');
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

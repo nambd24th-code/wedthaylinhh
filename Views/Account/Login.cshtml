@@ -1,0 +1,25 @@
+@{ ViewData["Title"] = "Đăng nhập"; }
+
+<div class="container py-5">
+    <div class="auth-box mx-auto p-4">
+        <h3 class="text-center mb-4">Đăng nhập tài khoản</h3>
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">Tài khoản</label>
+                <input type="text" name="username" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Mật khẩu</label>
+                <input type="password" name="password" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-gold w-100">Đăng nhập</button>
+        </form>
+        <p class="text-center mt-3 small">
+            Chưa có tài khoản? <a asp-controller="Account" asp-action="Register">Đăng ký ngay</a>
+        </p>
+    </div>
+</div>

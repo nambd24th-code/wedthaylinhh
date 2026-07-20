@@ -1,0 +1,73 @@
+@model List<CartLine>
+@{
+    ViewData["Title"] = "Thanh toán";
+    var voucher = ViewBag.Voucher as Voucher;
+    var subtotal = Model.Sum(l => l.LineTotal);
+    var discount = 0m;
+    if (voucher != null && subtotal >= voucher.MinOrder)
+        discount = voucher.Type == "percent" ? Math.Round(subtotal * voucher.Discount / 100m) : voucher.Discount;
+    var shipping = (subtotal - discount) >= 300000 ? 0 : 30000;
+    var total = subtotal - discount + shipping;
+}
+
+<div class="container py-4">
+    <h1 class="section-title">💳 Thanh toán đơn hàng</h1>
+
+    <div class="row g-4">
+        <div class="col-md-7">
+            <form asp-controller="Cart" asp-action="PlaceOrder" method="post" class="checkout-form">
+                @Html.AntiForgeryToken()
+                <h5>Thông tin giao hàng</h5>
+                <div class="mb-3">
+                    <label class="form-label">Họ và tên</label>
+                    <input type="text" name="customerName" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Số điện thoại</label>
+                    <input type="text" name="phone" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Địa chỉ nhận hàng</label>
+                    <textarea name="address" class="form-control" rows="2" required></textarea>
+                </div>
+
+                <h5 class="mt-4">Phương thức thanh toán</h5>
+                <div class="payment-options">
+                    <label class="payment-option"><input type="radio" name="paymentMethod" value="COD" checked /> Thanh toán khi nhận hàng (COD)</label>
+                    <label class="payment-option"><input type="radio" name="paymentMethod" value="Chuyển khoản" /> Chuyển khoản ngân hàng</label>
+                    <label class="payment-option"><input type="radio" name="paymentMethod" value="QR Code" /> Quét mã QR</label>
+                    <label class="payment-option"><input type="radio" name="paymentMethod" value="Ví MoMo" /> Ví MoMo</label>
+                    <label class="payment-option"><input type="radio" name="paymentMethod" value="Ví ZaloPay" /> Ví ZaloPay</label>
+                    <label class="payment-option"><input type="radio" name="paymentMethod" value="Visa/Mastercard" /> Visa / Mastercard</label>
+                </div>
+
+                <button type="submit" class="btn btn-gold btn-lg w-100 mt-4">Đặt hàng ngay</button>
+            </form>
+        </div>
+        <div class="col-md-5">
+            <div class="cart-summary p-3">
+                <h5>Đơn hàng của bạn</h5>
+                @foreach (var line in Model)
+                {
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>@line.Product.Name x@line.Quantity</span>
+                        <span>@line.LineTotal.ToString("N0")đ</span>
+                    </div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between"><span>Tạm tính</span><span>@subtotal.ToString("N0")đ</span></div>
+                @if (voucher != null)
+                {
+                    <div class="d-flex justify-content-between text-success"><span>Giảm giá</span><span>-@discount.ToString("N0")đ</span></div>
+                }
+                <div class="d-flex justify-content-between"><span>Phí vận chuyển</span><span>@(shipping == 0 ? "Miễn phí" : shipping.ToString("N0") + "đ")</span></div>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold fs-5"><span>Tổng cộng</span><span>@total.ToString("N0")đ</span></div>
+            </div>
+        </div>
+    </div>
+</div>

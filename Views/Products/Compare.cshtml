@@ -1,0 +1,36 @@
+@model List<Product>
+@{ ViewData["Title"] = "So sánh sản phẩm"; }
+<div class="container py-4">
+    <h1 class="section-title">⚖️ So sánh sản phẩm</h1>
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Chưa có sản phẩm nào để so sánh.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead>
+                    <tr>
+                        <th>Thuộc tính</th>
+                        @foreach (var p in Model)
+                        {
+                            <th class="text-center">
+                                <img src="@p.Images.FirstOrDefault()" style="width:80px" /><br />
+                                @p.Name
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><th>Giá</th>@foreach (var p in Model){<td>@p.Price.ToString("N0")đ</td>}</tr>
+                    <tr><th>Chất liệu</th>@foreach (var p in Model){<td>@p.Specifications.Material</td>}</tr>
+                    <tr><th>Độ bén</th>@foreach (var p in Model){<td>@p.Specifications.Sharpness</td>}</tr>
+                    <tr><th>Bảo hành</th>@foreach (var p in Model){<td>@p.Specifications.Warranty</td>}</tr>
+                    <tr><th>Kích thước mũi kềm</th>@foreach (var p in Model){<td>@p.Specifications.JawSize</td>}</tr>
+                    <tr><th>Đánh giá</th>@foreach (var p in Model){<td>⭐ @p.Rating.ToString("0.0")</td>}</tr>
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

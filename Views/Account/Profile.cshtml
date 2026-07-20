@@ -1,0 +1,14 @@
+@model CustomerAccount
+@{ ViewData["Title"] = "Tài khoản của tôi"; }
+
+<div class="container py-5">
+    <div class="auth-box mx-auto p-4">
+        <h3 class="mb-4">👤 Thông tin tài khoản</h3>
+        <p><strong>Họ và tên:</strong> @Model.Name</p>
+        <p><strong>Tài khoản:</strong> @Model.Username</p>
+        <p><strong>Số điện thoại:</strong> @Model.Phone</p>
+        <p><strong>Email:</strong> @Model.Email</p>
+        <p><strong>Địa chỉ:</strong> @Model.Address</p>
+        <a asp-controller="Account" asp-action="Logout" class="btn btn-outline-danger">Đăng xuất</a>
+    </div>
+</div>

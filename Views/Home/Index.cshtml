@@ -1,0 +1,93 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Trang chủ";
+    var bestSellers = ViewBag.BestSellers as List<Product>;
+    var newProducts = ViewBag.NewProducts as List<Product>;
+    var blogs = ViewBag.Blogs as List<Blog>;
+}
+
+<section class="hero">
+    <div class="container text-center py-5">
+        <img src="~/images/banner_kem_benthanh_1782619069684.jpg" class="hero-banner" alt="Kềm Bến Thành" />
+        <h1 class="mt-4">Kềm Cắt Móng &amp; Cắt Da Cao Cấp</h1>
+        <p class="lead text-muted">Tinh hoa nghệ nhân Việt - Bén ngọt vượt trội - Bảo hành vàng 12-24 tháng</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-gold btn-lg mt-2">Mua sắm ngay</a>
+    </div>
+</section>
+
+<section class="container py-5">
+    <h2 class="section-title">✂️ Danh mục sản phẩm</h2>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Kềm cắt móng" class="category-card-link">
+                <div class="category-card">
+                    <img src="~/images/kem_km506_1782618608126.jpg" alt="Kềm cắt móng" />
+                    <div class="category-card-overlay">
+                        <h3>Kềm cắt móng</h3>
+                        <p>Bén ngọt, đầm tay - Xem ngay các mẫu KM-501, KM-506...</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Kềm cắt da" class="category-card-link">
+                <div class="category-card">
+                    <img src="~/images/kem_kd501_1782618650453.jpg" alt="Kềm cắt da" />
+                    <div class="category-card-overlay">
+                        <h3>Kềm cắt da</h3>
+                        <p>Lách khóe êm ái, không đau rát - Xem ngay các mẫu KD-06, KD-501...</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <h2 class="section-title">🔥 Sản phẩm bán chạy</h2>
+    <div class="row g-4">
+        @foreach (var p in bestSellers ?? new List<Product>())
+        {
+            @await Html.PartialAsync("_ProductCard", p)
+        }
+    </div>
+</section>
+
+<section class="container py-5">
+    <h2 class="section-title">✨ Sản phẩm mới</h2>
+    <div class="row g-4">
+        @foreach (var p in newProducts ?? new List<Product>())
+        {
+            @await Html.PartialAsync("_ProductCard", p)
+        }
+    </div>
+</section>
+
+<section class="policy-strip py-4">
+    <div class="container row text-center g-3">
+        <div class="col-md-3"><strong>🚚 Freeship</strong><div class="small text-muted">Đơn từ 300.000đ</div></div>
+        <div class="col-md-3"><strong>🛡️ Bảo hành vàng</strong><div class="small text-muted">12 - 24 tháng</div></div>
+        <div class="col-md-3"><strong>✅ Đồng kiểm</strong><div class="small text-muted">Thử bén trước khi thanh toán</div></div>
+        <div class="col-md-3"><strong>💳 COD</strong><div class="small text-muted">Thanh toán khi nhận hàng</div></div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <h2 class="section-title">📚 Cẩm nang chọn kềm</h2>
+    <div class="row g-4">
+        @foreach (var b in blogs ?? new List<Blog>())
+        {
+            <div class="col-md-4">
+                <a asp-controller="Blogs" asp-action="Detail" asp-route-slug="@b.Slug" class="blog-card-link">
+                    <div class="card blog-card h-100">
+                        <img src="@b.Image" class="card-img-top" alt="@b.Title" />
+                        <div class="card-body">
+                            <h5 class="card-title">@b.Title</h5>
+                            <p class="card-text text-muted small">@b.Summary</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</section>

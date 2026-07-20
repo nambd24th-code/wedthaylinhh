@@ -1,0 +1,86 @@
+@model List<CartLine>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var voucher = ViewBag.Voucher as Voucher;
+    var subtotal = Model.Sum(l => l.LineTotal);
+    var discount = 0m;
+    if (voucher != null && subtotal >= voucher.MinOrder)
+        discount = voucher.Type == "percent" ? Math.Round(subtotal * voucher.Discount / 100m) : voucher.Discount;
+    var shipping = (subtotal - discount) >= 300000 || subtotal == 0 ? 0 : 30000;
+    var total = subtotal - discount + shipping;
+}
+
+<div class="container py-4">
+    <h1 class="section-title">🛒 Giỏ hàng của bạn</h1>
+
+    @if (TempData["VoucherError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["VoucherError"]</div>
+    }
+    @if (TempData["VoucherSuccess"] != null)
+    {
+        <div class="alert alert-success">@TempData["VoucherSuccess"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Giỏ hàng của bạn đang trống.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-gold">Tiếp tục mua sắm</a>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-md-8">
+                @foreach (var line in Model)
+                {
+                    <div class="cart-line d-flex align-items-center gap-3 mb-3 p-2">
+                        <img src="@line.Product.Images.FirstOrDefault()" class="cart-thumb" />
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">@line.Product.Name</div>
+                            <div class="text-muted small">@line.Product.Code &middot; @line.Product.Price.ToString("N0")đ</div>
+                        </div>
+                        <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-flex align-items-center gap-1">
+                            <input type="hidden" name="productId" value="@line.Product.Id" />
+                            <button class="btn btn-sm btn-outline-secondary" name="delta" value="-1" type="submit">-</button>
+                            <span class="px-2">@line.Quantity</span>
+                            <button class="btn btn-sm btn-outline-secondary" name="delta" value="1" type="submit">+</button>
+                        </form>
+                        <div class="fw-bold" style="min-width:110px; text-align:right">@line.LineTotal.ToString("N0")đ</div>
+                        <form asp-controller="Cart" asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@line.Product.Id" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">✕</button>
+                        </form>
+                    </div>
+                }
+            </div>
+            <div class="col-md-4">
+                <div class="cart-summary p-3">
+                    <h5>Tóm tắt đơn hàng</h5>
+                    <div class="d-flex justify-content-between"><span>Tạm tính</span><span>@subtotal.ToString("N0")đ</span></div>
+                    @if (voucher != null)
+                    {
+                        <div class="d-flex justify-content-between text-success">
+                            <span>Giảm giá (@voucher.Code)</span><span>-@discount.ToString("N0")đ</span>
+                        </div>
+                    }
+                    <div class="d-flex justify-content-between"><span>Phí vận chuyển</span><span>@(shipping == 0 ? "Miễn phí" : shipping.ToString("N0") + "đ")</span></div>
+                    <hr />
+                    <div class="d-flex justify-content-between fw-bold fs-5"><span>Tổng cộng</span><span>@total.ToString("N0")đ</span></div>
+
+                    <form asp-controller="Cart" asp-action="ApplyVoucher" method="post" class="d-flex gap-2 mt-3">
+                        <input type="text" name="code" class="form-control form-control-sm" placeholder="Mã giảm giá" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Áp dụng</button>
+                    </form>
+                    @if (voucher != null)
+                    {
+                        <form asp-controller="Cart" asp-action="RemoveVoucher" method="post" class="mt-2">
+                            <button type="submit" class="btn btn-sm btn-link text-danger p-0">Bỏ mã giảm giá</button>
+                        </form>
+                    }
+
+                    <a asp-controller="Cart" asp-action="Checkout" class="btn btn-gold w-100 mt-3">Tiến hành thanh toán</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

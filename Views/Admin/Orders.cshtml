@@ -1,0 +1,49 @@
+@model List<Order>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<h1 class="mb-4">📦 Quản lý đơn hàng</h1>
+
+<div class="table-responsive">
+    <table class="table admin-table align-middle">
+        <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Điện thoại</th>
+                <th>Sản phẩm</th>
+                <th>Tổng tiền</th>
+                <th>Thanh toán</th>
+                <th>Trạng thái</th>
+                <th>Ngày đặt</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td>@o.Id</td>
+                    <td>@o.CustomerName</td>
+                    <td>@o.Phone</td>
+                    <td>@string.Join(", ", o.Items.Select(i => $"{i.ProductName} (x{i.Quantity})"))</td>
+                    <td>@o.Total.ToString("N0")đ</td>
+                    <td>@o.PaymentMethod</td>
+                    <td>
+                        <form asp-controller="Admin" asp-action="UpdateOrderStatus" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="id" value="@o.Id" />
+                            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="processing" selected="@(o.Status == "processing")">Đang xử lý</option>
+                                <option value="packaging" selected="@(o.Status == "packaging")">Đang đóng gói</option>
+                                <option value="delivering" selected="@(o.Status == "delivering")">Đang giao hàng</option>
+                                <option value="received" selected="@(o.Status == "received")">Đã nhận hàng</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td>@o.Date</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

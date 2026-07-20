@@ -1,0 +1,35 @@
+@model Product
+<div class="col-md-3 col-sm-6">
+    <div class="card product-card h-100">
+        @if (Model.DiscountPercent > 0)
+        {
+            <span class="badge bg-danger discount-badge">-@Model.DiscountPercent%</span>
+        }
+        @if (Model.IsBestSeller)
+        {
+            <span class="badge bg-warning text-dark bestseller-badge">Bán chạy</span>
+        }
+        <a asp-controller="Products" asp-action="Detail" asp-route-id="@Model.Id">
+            <img src="@Model.Images.FirstOrDefault()" class="card-img-top product-img" alt="@Model.Name" />
+        </a>
+        <div class="card-body d-flex flex-column">
+            <div class="small text-muted">@Model.Code</div>
+            <h6 class="card-title">
+                <a asp-controller="Products" asp-action="Detail" asp-route-id="@Model.Id" class="text-decoration-none text-dark">@Model.Name</a>
+            </h6>
+            <div class="rating small mb-1">⭐ @Model.Rating.ToString("0.0")</div>
+            <div class="price-row mt-auto">
+                <span class="price">@Model.Price.ToString("N0")đ</span>
+                @if (Model.OriginalPrice > Model.Price)
+                {
+                    <span class="original-price">@Model.OriginalPrice.ToString("N0")đ</span>
+                }
+            </div>
+            <form asp-controller="Cart" asp-action="Add" method="post" class="mt-2">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="quantity" value="1" />
+                <button type="submit" class="btn btn-gold btn-sm w-100">Thêm vào giỏ</button>
+            </form>
+        </div>
+    </div>
+</div>

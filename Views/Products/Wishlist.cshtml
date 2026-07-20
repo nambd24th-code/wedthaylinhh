@@ -1,0 +1,15 @@
+@model List<Product>
+@{ ViewData["Title"] = "Sản phẩm yêu thích"; }
+<div class="container py-4">
+    <h1 class="section-title">❤️ Sản phẩm yêu thích</h1>
+    <div class="row g-4">
+        @if (!Model.Any())
+        {
+            <p class="text-muted">Bạn chưa có sản phẩm yêu thích nào.</p>
+        }
+        @foreach (var p in Model)
+        {
+            @await Html.PartialAsync("_ProductCard", p)
+        }
+    </div>
+</div>

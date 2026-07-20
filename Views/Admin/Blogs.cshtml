@@ -1,0 +1,44 @@
+@model List<Blog>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Quản lý bài viết";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>📚 Quản lý bài viết</h1>
+    <a asp-controller="Admin" asp-action="BlogEdit" class="btn btn-gold">+ Thêm bài viết</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table admin-table align-middle">
+        <thead>
+            <tr>
+                <th>Ảnh</th>
+                <th>Tiêu đề</th>
+                <th>Tác giả</th>
+                <th>Ngày đăng</th>
+                <th>Lượt xem</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td><img src="@b.Image" style="width:60px;height:40px;object-fit:cover;border-radius:6px" /></td>
+                    <td>@b.Title</td>
+                    <td>@b.Author</td>
+                    <td>@b.Date</td>
+                    <td>@b.Views</td>
+                    <td class="text-end">
+                        <a asp-controller="Admin" asp-action="BlogEdit" asp-route-id="@b.Id" class="btn btn-sm btn-outline-secondary">Sửa</a>
+                        <form asp-controller="Admin" asp-action="BlogDelete" method="post" class="d-inline" onsubmit="return confirm('Xóa bài viết này?');">
+                            <input type="hidden" name="id" value="@b.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

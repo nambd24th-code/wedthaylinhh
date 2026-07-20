@@ -1,0 +1,40 @@
+@model Order
+@{ ViewData["Title"] = "Tra cứu đơn hàng"; }
+
+<div class="container py-5">
+    <h1 class="section-title text-center">📦 Tra cứu đơn hàng</h1>
+    <form method="post" class="mx-auto track-form">
+        <div class="input-group">
+            <input type="text" name="orderCode" class="form-control" placeholder="Nhập mã đơn hàng (VD: HD8899)" value="@ViewBag.SearchedCode" />
+            <button class="btn btn-gold" type="submit">Tra cứu</button>
+        </div>
+    </form>
+
+    @if (ViewBag.NotFound == true)
+    {
+        <div class="alert alert-warning mt-4 text-center">
+            Không tìm thấy đơn hàng với mã <strong>@ViewBag.SearchedCode</strong>. Vui lòng kiểm tra lại mã đơn (thử mã mẫu <strong>HD8899</strong>).
+        </div>
+    }
+
+    @if (Model != null)
+    {
+        <div class="order-receipt mx-auto mt-4 p-4">
+            <h5>Đơn hàng: @Model.Id</h5>
+            <div class="order-status-badge status-@Model.Status">@Model.StatusLabel</div>
+            <p class="mb-1 mt-3"><strong>Khách hàng:</strong> @Model.CustomerName</p>
+            <p class="mb-1"><strong>Điện thoại:</strong> @Model.Phone</p>
+            <p class="mb-1"><strong>Địa chỉ:</strong> @Model.Address</p>
+            <hr />
+            @foreach (var item in Model.Items)
+            {
+                <div class="d-flex justify-content-between">
+                    <span>@item.ProductName x@item.Quantity</span>
+                    <span>@((item.Price * item.Quantity).ToString("N0"))đ</span>
+                </div>
+            }
+            <hr />
+            <div class="d-flex justify-content-between fw-bold fs-5"><span>Tổng cộng</span><span>@Model.Total.ToString("N0")đ</span></div>
+        </div>
+    }
+</div>

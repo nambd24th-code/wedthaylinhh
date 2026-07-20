@@ -1,0 +1,53 @@
+@model List<Feedback>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Góp ý khách hàng";
+    var unreadCount = Model.Count(f => !f.IsRead);
+}
+
+<h1 class="mb-4">💬 Góp ý khách hàng @(unreadCount > 0 ? $"({unreadCount} chưa đọc)" : "")</h1>
+
+@if (!Model.Any())
+{
+    <div class="admin-panel">
+        <p class="text-muted mb-0">Chưa có góp ý nào từ khách hàng.</p>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var fb in Model)
+        {
+            <div class="admin-panel feedback-card @(fb.IsRead ? "" : "feedback-unread")">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <strong>@fb.Name</strong>
+                        @if (!string.IsNullOrWhiteSpace(fb.Contact))
+                        {
+                            <span class="text-muted small ms-2">📞 @fb.Contact</span>
+                        }
+                        @if (!fb.IsRead)
+                        {
+                            <span class="badge bg-danger ms-2">Mới</span>
+                        }
+                    </div>
+                    <span class="text-muted small">@fb.Date</span>
+                </div>
+                <p class="mt-2 mb-2">@fb.Message</p>
+                <div class="d-flex gap-2">
+                    @if (!fb.IsRead)
+                    {
+                        <form asp-controller="Admin" asp-action="FeedbackMarkRead" method="post">
+                            <input type="hidden" name="id" value="@fb.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Đánh dấu đã đọc</button>
+                        </form>
+                    }
+                    <form asp-controller="Admin" asp-action="FeedbackDelete" method="post" onsubmit="return confirm('Xóa góp ý này?');">
+                        <input type="hidden" name="id" value="@fb.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}

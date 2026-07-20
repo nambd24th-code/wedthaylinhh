@@ -1,0 +1,31 @@
+@model Blog
+@{ ViewData["Title"] = Model.Title; }
+
+<div class="container py-4">
+    <nav class="small text-muted mb-3">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a> /
+        <a asp-controller="Blogs" asp-action="Index">Cẩm nang</a> /
+        <span>@Model.Title</span>
+    </nav>
+
+    <article class="blog-detail mx-auto">
+        <h1>@Model.Title</h1>
+        <div class="text-muted small mb-3">✍️ @Model.Author &middot; 📅 @Model.Date &middot; 👁️ @Model.Views lượt xem</div>
+        <img src="@Model.Image" class="img-fluid rounded mb-4" alt="@Model.Title" />
+        <div class="blog-content">
+            @foreach (var paragraph in Model.Content.Split('\n'))
+            {
+                if (string.IsNullOrWhiteSpace(paragraph))
+                {
+                    <br />
+                }
+                else
+                {
+                    <p>@paragraph</p>
+                }
+            }
+        </div>
+    </article>
+
+    <a asp-controller="Blogs" asp-action="Index" class="btn btn-outline-secondary mt-4">← Quay lại cẩm nang</a>
+</div>

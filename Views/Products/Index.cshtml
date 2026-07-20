@@ -1,0 +1,52 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var brands = ViewBag.Brands as List<string>;
+}
+
+<div class="container py-4">
+    <h1 class="section-title">Danh sách sản phẩm</h1>
+
+    <div class="category-pills">
+        <a class="category-pill @(ViewBag.SelectedCategory == "Tất cả" ? "active" : "")"
+           asp-controller="Products" asp-action="Index">Tất cả</a>
+        <a class="category-pill @(ViewBag.SelectedCategory == "Kềm cắt móng" ? "active" : "")"
+           asp-controller="Products" asp-action="Index" asp-route-category="Kềm cắt móng">✂️ Kềm cắt móng</a>
+        <a class="category-pill @(ViewBag.SelectedCategory == "Kềm cắt da" ? "active" : "")"
+           asp-controller="Products" asp-action="Index" asp-route-category="Kềm cắt da">✂️ Kềm cắt da</a>
+    </div>
+
+    <form method="get" class="row g-2 mb-4 filter-bar">
+        <input type="hidden" name="category" value="@ViewBag.SelectedCategory" />
+        <div class="col-md-4">
+            <select name="brand" class="form-select" onchange="this.form.submit()">
+                @foreach (var b in brands ?? new List<string>())
+                {
+                    <option value="@b" selected="@(b == (string)ViewBag.SelectedBrand)">@b</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="sort" class="form-select" onchange="this.form.submit()">
+                <option value="">Sắp xếp: Mặc định</option>
+                <option value="price-asc" selected="@(ViewBag.Sort == "price-asc")">Giá tăng dần</option>
+                <option value="price-desc" selected="@(ViewBag.Sort == "price-desc")">Giá giảm dần</option>
+                <option value="rating" selected="@(ViewBag.Sort == "rating")">Đánh giá cao nhất</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="q" value="@ViewBag.Query" class="form-control" placeholder="Tìm kiếm..." />
+        </div>
+    </form>
+
+    <div class="row g-4">
+        @if (!Model.Any())
+        {
+            <p class="text-muted">Không tìm thấy sản phẩm phù hợp.</p>
+        }
+        @foreach (var p in Model)
+        {
+            @await Html.PartialAsync("_ProductCard", p)
+        }
+    </div>
+</div>

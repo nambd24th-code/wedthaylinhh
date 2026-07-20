@@ -1,0 +1,171 @@
+@inject KemBenThanhWeb.Services.DataStore Store
+@{
+    var cartCount = 0;
+    var cartItems = Context.Session.GetObject<List<CartItem>>("cart");
+    if (cartItems != null) cartCount = cartItems.Sum(c => c.Quantity);
+    var social = Store.SocialLinks;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Kềm Bến Thành</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <!-- Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1MY2B6ELFQ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-1MY2B6ELFQ');
+    </script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <span>📍 740 QL1A, Long An, Tây Ninh, Việt Nam</span>
+            <span>☎️ Hotline: <strong>0916 18 88 18</strong> - 0902 62 62 92</span>
+            @if (!string.IsNullOrWhiteSpace(social.Facebook) || !string.IsNullOrWhiteSpace(social.TikTok) ||
+                 !string.IsNullOrWhiteSpace(social.Zalo) || !string.IsNullOrWhiteSpace(social.YouTube))
+            {
+                <span class="topbar-social">
+                    @if (!string.IsNullOrWhiteSpace(social.Facebook))
+                    {
+                        <a href="@social.Facebook" target="_blank" rel="noopener">📘 Facebook</a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(social.TikTok))
+                    {
+                        <a href="@social.TikTok" target="_blank" rel="noopener">🎵 TikTok</a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(social.Zalo))
+                    {
+                        <a href="@social.Zalo" target="_blank" rel="noopener">💬 Zalo</a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(social.YouTube))
+                    {
+                        <a href="@social.YouTube" target="_blank" rel="noopener">▶️ YouTube</a>
+                    }
+                </span>
+            }
+        </div>
+    </header>
+
+    <nav class="navbar navbar-expand-lg main-nav sticky-top">
+        <div class="container">
+            <a class="navbar-brand brand" asp-controller="Home" asp-action="Index">
+                ✂️ <span>Kềm Bến Thành</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Sản phẩm</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" asp-controller="Products" asp-action="Index">Tất cả sản phẩm</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" asp-controller="Products" asp-action="Index" asp-route-category="Kềm cắt móng">✂️ Kềm cắt móng</a></li>
+                            <li><a class="dropdown-item" asp-controller="Products" asp-action="Index" asp-route-category="Kềm cắt da">✂️ Kềm cắt da</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Blogs" asp-action="Index">Cẩm nang</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Orders" asp-action="Track">Tra cứu đơn hàng</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Faq">Hỏi đáp</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Contact">Liên hệ</a></li>
+                </ul>
+                <form class="d-flex me-3" asp-controller="Products" asp-action="Index" method="get">
+                    <input class="form-control form-control-sm" type="search" name="q" placeholder="Tìm kềm cắt móng, cắt da..." />
+                    <button class="btn btn-sm btn-gold ms-1" type="submit">Tìm</button>
+                </form>
+                <ul class="navbar-nav align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Wishlist">❤️ Yêu thích</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" asp-controller="Cart" asp-action="Index">
+                            🛒 Giỏ hàng
+                            @if (cartCount > 0)
+                            {
+                                <span class="badge rounded-pill bg-danger cart-badge">@cartCount</span>
+                            }
+                        </a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Tài khoản</a></li>
+                    <li class="nav-item"><a class="nav-link admin-link" asp-controller="Admin" asp-action="Dashboard">⚙️ Quản trị</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        @if (TempData["Message"] != null)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Message"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5>✂️ Kềm Bến Thành</h5>
+                    <p class="text-muted">Thương hiệu kềm cắt móng, kềm cắt da cao cấp - tinh hoa nghệ nhân Việt.</p>
+                    @if (!string.IsNullOrWhiteSpace(social.Facebook) || !string.IsNullOrWhiteSpace(social.TikTok) ||
+                         !string.IsNullOrWhiteSpace(social.Zalo) || !string.IsNullOrWhiteSpace(social.YouTube))
+                    {
+                        <div class="social-links mt-3">
+                            @if (!string.IsNullOrWhiteSpace(social.Facebook))
+                            {
+                                <a href="@social.Facebook" target="_blank" rel="noopener" class="social-icon" title="Facebook">📘</a>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(social.TikTok))
+                            {
+                                <a href="@social.TikTok" target="_blank" rel="noopener" class="social-icon" title="TikTok">🎵</a>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(social.Zalo))
+                            {
+                                <a href="@social.Zalo" target="_blank" rel="noopener" class="social-icon" title="Zalo">💬</a>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(social.YouTube))
+                            {
+                                <a href="@social.YouTube" target="_blank" rel="noopener" class="social-icon" title="YouTube">▶️</a>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="col-md-4">
+                    <h6>Thông tin liên hệ</h6>
+                    <p class="text-muted mb-1">📍 740 QL1A, Long An, Tây Ninh, Việt Nam</p>
+                    <p class="text-muted mb-1">📞 0916 18 88 18 - 0902 62 62 92</p>
+                    <p class="text-muted mb-1">📧 KemBenThanh@PhucAnNail.com</p>
+                </div>
+                <div class="col-md-4">
+                    <h6>Chính sách</h6>
+                    <p class="text-muted mb-1">Giao hàng toàn quốc - đồng giá 30.000đ</p>
+                    <p class="text-muted mb-1">Miễn phí vận chuyển đơn từ 300.000đ</p>
+                    <p class="text-muted mb-1">Bảo hành vàng 12 - 24 tháng</p>
+                </div>
+            </div>
+            <hr class="border-secondary" />
+            <p class="text-center text-muted mb-0">&copy; @DateTime.Now.Year Kềm Bến Thành. All rights reserved.</p>
+        </div>
+    </footer>
+
+    @await Html.PartialAsync("_ChatWidget")
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/chatbot.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

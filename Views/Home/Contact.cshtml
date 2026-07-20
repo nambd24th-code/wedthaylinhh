@@ -1,0 +1,44 @@
+@{ ViewData["Title"] = "Liên hệ"; }
+
+<div class="container py-5">
+    <h1 class="section-title text-center">📞 Liên hệ với chúng tôi</h1>
+    <div class="row g-4 mt-3">
+        <div class="col-md-6">
+            <div class="contact-info p-4">
+                <p><strong>📍 Địa chỉ:</strong> 740 QL1A, Long An, Tây Ninh, Việt Nam</p>
+                <p><strong>☎️ Hotline:</strong> 0916 18 88 18 - 0902 62 62 92</p>
+                <p><strong>📧 Email:</strong> KemBenThanh@PhucAnNail.com</p>
+                <p><strong>🕒 Giờ mở cửa:</strong> 8:00 - 20:00 (Tất cả các ngày trong tuần)</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="contact-info p-4">
+                <h5>Gửi góp ý cho chúng tôi</h5>
+                <p class="text-muted small">Góp ý của quý khách sẽ được gửi trực tiếp đến quản trị viên Kềm Bến Thành. Đội ngũ tư vấn viên hoặc trợ lý AI (biểu tượng 💬 góc phải màn hình) cũng luôn sẵn sàng hỗ trợ 24/7.</p>
+
+                @if (ViewBag.Success != null)
+                {
+                    <div class="alert alert-success">@ViewBag.Success</div>
+                }
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+
+                <form method="post">
+                    <div class="mb-2">
+                        <input type="text" name="name" class="form-control" placeholder="Họ và tên" />
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" name="contact" class="form-control" placeholder="Số điện thoại / Email" />
+                    </div>
+                    <div class="mb-2">
+                        <textarea name="message" class="form-control" rows="3" placeholder="Nội dung góp ý cần hỗ trợ..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-gold">Gửi góp ý</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('chat-toggle-btn').click()">Chat với trợ lý AI</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

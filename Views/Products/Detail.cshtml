@@ -1,0 +1,127 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    var related = ViewBag.RelatedProducts as List<Product>;
+}
+
+<div class="container py-4">
+    <nav class="small text-muted mb-3">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a> /
+        <a asp-controller="Products" asp-action="Index">Sản phẩm</a> /
+        <span>@Model.Name</span>
+    </nav>
+
+    <div class="row g-5">
+        <div class="col-md-5">
+            <img src="@Model.Images.FirstOrDefault()" class="img-fluid rounded product-detail-img" alt="@Model.Name" />
+            @if (!string.IsNullOrEmpty(Model.VideoUrl))
+            {
+                <video class="w-100 mt-3 rounded" controls src="@Model.VideoUrl"></video>
+            }
+        </div>
+        <div class="col-md-7">
+            <div class="small text-muted">Mã sản phẩm: @Model.Code</div>
+            <h1 class="mb-2">@Model.Name</h1>
+            <div class="mb-2">⭐ @Model.Rating.ToString("0.0") &middot; @Model.Reviews.Count đánh giá</div>
+            <div class="price-row mb-3">
+                <span class="price fs-3">@Model.Price.ToString("N0")đ</span>
+                @if (Model.OriginalPrice > Model.Price)
+                {
+                    <span class="original-price fs-5 ms-2">@Model.OriginalPrice.ToString("N0")đ</span>
+                    <span class="badge bg-danger ms-2">-@Model.DiscountPercent%</span>
+                }
+            </div>
+            <p>@Model.Description</p>
+
+            <table class="table table-sm specs-table">
+                <tr><th>Chất liệu</th><td>@Model.Specifications.Material</td></tr>
+                <tr><th>Độ bén</th><td>@Model.Specifications.Sharpness</td></tr>
+                <tr><th>Xuất xứ</th><td>@Model.Specifications.Origin</td></tr>
+                <tr><th>Bảo hành</th><td>@Model.Specifications.Warranty</td></tr>
+                <tr><th>Kích thước</th><td>@Model.Specifications.Size</td></tr>
+                <tr><th>Kích thước mũi kềm</th><td>@Model.Specifications.JawSize</td></tr>
+            </table>
+
+            <div class="d-flex gap-2 flex-wrap mt-3">
+                <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="number" name="quantity" value="1" min="1" class="form-control" style="width:80px" />
+                    <button type="submit" class="btn btn-gold">🛒 Thêm vào giỏ hàng</button>
+                </form>
+                <form asp-controller="Products" asp-action="ToggleWishlist" method="post">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-outline-secondary">
+                        @(ViewBag.InWishlist ? "❤️ Đã yêu thích" : "🤍 Yêu thích")
+                    </button>
+                </form>
+                <form asp-controller="Products" asp-action="ToggleCompare" method="post">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-outline-secondary">
+                        @(ViewBag.InCompare ? "✅ Đang so sánh" : "⚖️ So sánh")
+                    </button>
+                </form>
+            </div>
+
+            <div class="usage-guide mt-4">
+                <h6>Hướng dẫn sử dụng &amp; bảo quản</h6>
+                <p class="text-muted">@Model.UsageGuide</p>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-5" />
+
+    <div class="reviews-section">
+        <h3>Đánh giá từ khách hàng (@Model.Reviews.Count)</h3>
+        <div class="row g-3 mt-2">
+            @foreach (var r in Model.Reviews)
+            {
+                <div class="col-md-6">
+                    <div class="review-card p-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>@r.UserName</strong>
+                            <span class="text-muted small">@r.Date</span>
+                        </div>
+                        <div class="text-warning">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</div>
+                        <p class="mb-0 mt-1">@r.Comment</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <form asp-controller="Products" asp-action="AddReview" method="post" class="mt-4 review-form">
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <h6>Viết đánh giá của bạn</h6>
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <input type="text" name="userName" class="form-control" placeholder="Tên của bạn" />
+                </div>
+                <div class="col-md-2">
+                    <select name="rating" class="form-select">
+                        <option value="5">5 sao</option>
+                        <option value="4">4 sao</option>
+                        <option value="3">3 sao</option>
+                        <option value="2">2 sao</option>
+                        <option value="1">1 sao</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="comment" class="form-control" placeholder="Nhận xét của bạn..." required />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-gold mt-2">Gửi đánh giá</button>
+        </form>
+    </div>
+
+    @if (related != null && related.Any())
+    {
+        <hr class="my-5" />
+        <h3 class="section-title">Sản phẩm liên quan</h3>
+        <div class="row g-4">
+            @foreach (var p in related)
+            {
+                @await Html.PartialAsync("_ProductCard", p)
+            }
+        </div>
+    }
+</div>

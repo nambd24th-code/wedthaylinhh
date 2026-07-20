@@ -1,0 +1,22 @@
+@model List<Faq>
+@{ ViewData["Title"] = "Hỏi đáp"; }
+
+<div class="container py-5">
+    <h1 class="section-title text-center">❓ Câu hỏi thường gặp</h1>
+    <div class="accordion mt-4 mx-auto" id="faqAccordion" style="max-width:800px">
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var faq = Model[i];
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button @(i > 0 ? "collapsed" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#faq-@i">
+                        @faq.Question
+                    </button>
+                </h2>
+                <div id="faq-@i" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body text-muted">@faq.Answer</div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
